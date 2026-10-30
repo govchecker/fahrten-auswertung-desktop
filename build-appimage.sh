@@ -97,6 +97,12 @@ mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/scala
 cp fahrten-auswertung.desktop "$APPDIR/usr/share/applications/"
 cp fahrten-auswertung.svg "$APPDIR/usr/share/icons/hicolor/scalable/apps/"
 
+# Das mitgelieferte Python enthält Ordner nur für den Besitzer (0700); die AppImage
+# muss aber für jeden Benutzer lesbar sein.
+chmod -R a+rX "$APPDIR"
+"$PY" -E -s -c "import flask, openpyxl, xlrd, PySide6.QtCore; print('Python und Pakete ok, Qt', PySide6.QtCore.qVersion())"
+du -sh "$APPDIR"
+
 # 6. Packen (https://github.com/AppImage/appimagetool)
 if [ ! -f "$BUILD/appimagetool" ]; then
     curl -fsSL -o "$BUILD/appimagetool" \
