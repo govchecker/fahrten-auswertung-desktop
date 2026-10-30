@@ -13,6 +13,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # Tags für die Versionsnummer im Dateinamen
       - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
       - run: ./build-appimage.sh --nativ
       - uses: actions/upload-artifact@v5

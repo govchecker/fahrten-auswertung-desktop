@@ -1,5 +1,6 @@
 #!/bin/sh
-# Baut die AppImage dist/Fahrten-Auswertung-x86_64.AppImage.
+# Baut die AppImage dist/Fahrten-Auswertung-<Version>-x86_64.AppImage.
+# Die Version kommt aus dem letzten Git-Tag (v1.2.3 -> 1.2.3) oder aus der Variable VERSION.
 #
 # Gebaut wird in einem Ubuntu-22.04-Container (Docker). So laufen die mitgelieferten
 # Bibliotheken auch auf älteren Systemen wie Linux Mint 21 und nicht nur auf dem
@@ -10,9 +11,12 @@ cd "$(dirname "$0")"
 
 PYTHON_VERSION=3.12
 UBUNTU=ubuntu:22.04
+VERSION=${VERSION:-$(git describe --tags --always 2>/dev/null || echo dev)}
+VERSION=${VERSION#v}
 
 if [ "${1:-}" != "--nativ" ]; then
     exec docker run --rm -v "$PWD:/src" -w /src -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+        -e VERSION="$VERSION" \
         "$UBUNTU" sh -c 'apt-get update -qq &&
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
                 ca-certificates curl file libxcb-cursor0 >/dev/null &&
@@ -26,7 +30,7 @@ export APPIMAGE_EXTRACT_AND_RUN=1
 
 BUILD="$PWD/build"
 APPDIR="$BUILD/AppDir"
-rm -rf "$APPDIR" && mkdir -p "$BUILD" dist
+rm -rf "$APPDIR" dist && mkdir -p "$BUILD" dist
 
 # 1. Fertiges, verschiebbares Python (https://github.com/niess/python-appimage)
 if [ ! -f "$BUILD/python.AppImage" ]; then
@@ -109,5 +113,6 @@ if [ ! -f "$BUILD/appimagetool" ]; then
         https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
 fi
 chmod +x "$BUILD/appimagetool"
-ARCH=x86_64 "$BUILD/appimagetool" --comp zstd -n "$APPDIR" dist/Fahrten-Auswertung-x86_64.AppImage
-echo "Fertig: dist/Fahrten-Auswertung-x86_64.AppImage"
+ZIEL="dist/Fahrten-Auswertung-$VERSION-x86_64.AppImage"
+ARCH=x86_64 VERSION="$VERSION" "$BUILD/appimagetool" --comp zstd -n "$APPDIR" "$ZIEL"
+echo "Fertig: $ZIEL"
