@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titel %}Fahrten-Auswertung{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-innen">
+      <a href="{{ url_for('start') }}" class="marke">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M3 17h2M19 17h2"/></svg>
+        </span>
+        <span>
+          <span class="marke-name">Fahrten-Auswertung</span>
+          <span class="marke-unter">Dienstfahrten aus Tronity</span>
+        </span>
+      </a>
+      {% block kopf_aktionen %}{% endblock %}
+    </div>
+  </header>
+  <main>
+    {% with meldungen = get_flashed_messages() %}
+      {% for m in meldungen %}<div class="meldung fehler" role="alert">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block inhalt %}{% endblock %}
+  </main>
+</body>
+</html>

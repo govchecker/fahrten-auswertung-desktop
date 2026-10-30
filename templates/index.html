@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block inhalt %}
+<section class="hero">
+  <h1>Dienstfahrten auswerten</h1>
+  <p>Lade deinen Fahrten-Export von Tronity hoch und erhalte pro Monat eine Übersicht
+     mit Arbeitsbeginn, Arbeitsende und dem weitesten Ziel jedes Tages.</p>
+</section>
+
+<section class="karte upload">
+  <form method="post" action="{{ url_for('auswerten') }}" enctype="multipart/form-data" id="formular">
+    <label class="dropzone" id="dropzone">
+      <input type="file" name="datei" accept=".xlsx,.xls" required id="datei">
+      <span class="drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9 14l3-3 3 3"/></svg>
+      </span>
+      <span class="drop-titel" id="dateiname">Datei auswählen oder hierher ziehen</span>
+      <span class="drop-unter" id="dateiinfo">XLSX oder XLS</span>
+    </label>
+
+    <button type="submit" class="knopf gross" id="senden">
+      <span class="knopf-text">Auswerten</span>
+      <span class="spinner" aria-hidden="true"></span>
+    </button>
+    <p class="hinweis" id="laeuft" hidden>
+      Wird ausgewertet … Neue Orte werden einmalig über OpenStreetMap nachgeschlagen,
+      das kann beim ersten Mal etwas dauern.
+    </p>
+  </form>
+</section>
+
+<section class="regeln">
+  <div class="regel">
+    <span class="regel-nr">1</span>
+    <div><b>Nur Dienstfahrten</b><p>Fahrten anderer Kategorien werden ignoriert.</p></div>
+  </div>
+  <div class="regel">
+    <span class="regel-nr">2</span>
+    <div><b>Pro Tag</b><p>Früheste Startzeit, späteste Endzeit und das am weitesten entfernte Ziel.</p></div>
+  </div>
+  <div class="regel">
+    <span class="regel-nr">3</span>
+    <div><b>Stadtgebiet GN/AH</b><p>Ziele in Gelnhausen und Linsengericht samt Ortsteilen werden zusammengefasst.</p></div>
+  </div>
+</section>
+
+<script>
+  const eingabe = document.getElementById('datei');
+  const zone = document.getElementById('dropzone');
+  eingabe.addEventListener('change', () => {
+    const datei = eingabe.files[0];
+    zone.classList.toggle('gewaehlt', !!datei);
+    if (datei) {
+      document.getElementById('dateiname').textContent = datei.name;
+      document.getElementById('dateiinfo').textContent =
+        (datei.size / 1024).toLocaleString('de-DE', {maximumFractionDigits: 0}) + ' KB · bereit';
+    }
+  });
+  ['dragenter', 'dragover'].forEach(e => zone.addEventListener(e, ev => {
+    ev.preventDefault(); zone.classList.add('ziehen');
+  }));
+  ['dragleave', 'drop'].forEach(e => zone.addEventListener(e, () => zone.classList.remove('ziehen')));
+  zone.addEventListener('drop', ev => {
+    ev.preventDefault();
+    eingabe.files = ev.dataTransfer.files;
+    eingabe.dispatchEvent(new Event('change'));
+  });
+  document.getElementById('formular').addEventListener('submit', () => {
+    const knopf = document.getElementById('senden');
+    knopf.disabled = true;
+    knopf.classList.add('laedt');
+    document.getElementById('laeuft').hidden = false;
+  });
+</script>
+{% endblock %}

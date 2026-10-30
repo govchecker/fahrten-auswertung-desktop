@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block titel %}Auswertung – {{ bericht.dateiname }}{% endblock %}
+
+{% block kopf_aktionen %}
+<div class="aktionen nicht-drucken">
+  <a class="knopf" href="{{ url_for('download', bericht_id=bericht_id) }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+    Excel
+  </a>
+  <button class="knopf zweitrangig" onclick="window.print()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>
+    Drucken / PDF
+  </button>
+  <a class="knopf zweitrangig" href="{{ url_for('start') }}">Neue Datei</a>
+</div>
+{% endblock %}
+
+{% macro zahl(wert, stellen=0) -%}
+  {{ ('{:,.' ~ stellen ~ 'f}').format(wert).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+{%- endmacro %}
+
+{% block inhalt %}
+<section class="bericht-kopf">
+  <p class="ueberzeile">Auswertung</p>
+  <h1>{{ bericht.dateiname }}</h1>
+  {% if bericht.monate %}
+  <p class="zeitraum">{{ bericht.monate[0].name }}{% if bericht.monate|length > 1 %} – {{ bericht.monate[-1].name }}{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="kacheln">
+  <div class="kachel">
+    <span class="kachel-label">Dienstfahrten</span>
+    <span class="kachel-wert">{{ zahl(bericht.dienstfahrten) }}</span>
+    <span class="kachel-unter">von {{ zahl(bericht.fahrten_gesamt) }} Fahrten insgesamt</span>
+  </div>
+  <div class="kachel">
+    <span class="kachel-label">Fahrtage</span>
+    <span class="kachel-wert">{{ bericht.tage }}</span>
+    <span class="kachel-unter">in {{ bericht.monate|length }} Monat{{ 'en' if bericht.monate|length != 1 }}</span>
+  </div>
+  <div class="kachel">
+    <span class="kachel-label">Gefahrene Kilometer</span>
+    <span class="kachel-wert">{{ zahl(bericht.km) }}</span>
+    <span class="kachel-unter">nur Dienstfahrten</span>
+  </div>
+  <div class="kachel">
+    <span class="kachel-label">Tage außerhalb GN/AH</span>
+    <span class="kachel-wert">{{ bericht.tage_aussen }}</span>
+    <span class="kachel-unter">von {{ bericht.tage }} Fahrtagen</span>
+  </div>
+</section>
+
+{% if bericht.warnungen %}
+<div class="meldung warnung">
+  <b>Hinweise</b>
+  <ul>{% for w in bericht.warnungen %}<li>{{ w }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if not bericht.monate %}
+<div class="meldung">In dieser Datei wurden keine Dienstfahrten gefunden.</div>
+{% endif %}
+
+{% if bericht.monate|length > 1 %}
+<nav class="monate nicht-drucken" aria-label="Monate">
+  {% for m in bericht.monate %}<a href="#m-{{ m.jahr }}-{{ m.monat }}">{{ m.name }}</a>{% endfor %}
+</nav>
+{% endif %}
+
+{% for m in bericht.monate %}
+<section class="karte monat" id="m-{{ m.jahr }}-{{ m.monat }}">
+  <header class="monat-kopf">
+    <h2>{{ m.name }}</h2>
+    <div class="monat-rechts">
+      <div class="monat-zahlen">
+        <span><b>{{ m.tage|length }}</b> Tage</span>
+        <span><b>{{ zahl(m.km) }}</b> km</span>
+      </div>
+      <a class="knopf zweitrangig klein nicht-drucken" href="{{ url_for('download_text', bericht_id=bericht_id, jahr=m.jahr, monat=m.monat) }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Textdatei
+      </a>
+    </div>
+  </header>
+  <div class="tabelle-rahmen">
+  <table>
+    <thead>
+      <tr>
+        <th>Datum</th><th>Beginn</th><th>Ende</th><th class="zahl">km</th><th class="ort-spalte">Ort</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in m.tage %}
+      <tr class="{{ 'frei' if t.frei }}">
+        <td class="datum">
+          <span class="datum-tag">{{ t.datum.strftime('%d.%m.%Y') }}</span>
+          <span class="datum-wt">{{ t.wochentag }}{% if t.feiertag %} · <span class="feiertag">{{ t.feiertag }}</span>{% endif %}</span>
+        </td>
+        <td class="zeit">{{ uhrzeit(t, t.beginn) }}</td>
+        <td class="zeit">{{ uhrzeit(t, t.ende) }}</td>
+        <td class="zahl">{{ zahl(t.km) }} km</td>
+        <td class="ort-spalte">
+          <span class="ort {{ 'ort-gebiet' if t.ort == gebiet else 'ort-aussen' }}">
+            {% if t.ort != gebiet %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{% endif %}
+            {{ t.ort }}
+          </span>
+          {% if t.hinweis %}<span class="hinweis-text">{{ t.hinweis }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+
+{% if bericht.monate %}
+<p class="legende">
+  <span class="legende-punkt"></span> Rot markiert: Samstag, Sonntag oder gesetzlicher Feiertag in Hessen
+</p>
+{% endif %}
+{% endblock %}

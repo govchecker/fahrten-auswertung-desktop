@@ -1,0 +1,26 @@
+name: AppImage bauen
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  appimage:
+    # Ubuntu 22.04 entspricht Linux Mint 21, die AppImage läuft dann auch dort.
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
+      - run: ./build-appimage.sh --nativ
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fahrten-Auswertung-AppImage
+          path: dist/*.AppImage
+      - name: An Release anhängen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.AppImage

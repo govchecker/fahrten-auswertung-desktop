@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fahrten-Auswertung
+Comment=Dienstfahrten aus Tronity-Exporten auswerten
+Exec=fahrten-auswertung
+Icon=fahrten-auswertung
+Terminal=false
+Categories=Office;
+StartupWMClass=fahrten-auswertung

@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Persönliche Daten: Fahrten-Exporte und nachgeschlagene Adressen
+*.xlsx
+*.xls
+geocache.json
+geocache.tmp
+einstellungen.json
+
+# AppImage-Build
+build/
+dist/
