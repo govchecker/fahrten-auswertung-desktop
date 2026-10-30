@@ -64,6 +64,7 @@ class Fenster(QMainWindow):
         seite.profile().downloadRequested.connect(self.herunterladen)
         seite.printRequested.connect(self.drucken)
         seite.titleChanged.connect(lambda t: self.setWindowTitle(t or TITEL))
+        self.ansicht.pdfPrintingFinished.connect(self.pdf_fertig)
         self.ansicht.setUrl(QUrl(basis))
         self.setCentralWidget(self.ansicht)
 
@@ -80,9 +81,15 @@ class Fenster(QMainWindow):
 
     def drucken(self) -> None:
         # Im Druckdialog lässt sich auch „In Datei drucken (PDF)“ wählen.
-        self.drucker = QPrinter(QPrinter.PrinterMode.HighResolution)
+        self.drucker = QPrinter(QPrinter.PrinterMode.PrinterResolution)
         dialog = QPrintDialog(self.drucker, self)
         if dialog.exec() != QPrintDialog.DialogCode.Accepted:
+            return
+        if self.drucker.outputFormat() == QPrinter.OutputFormat.PdfFormat:
+            # Die PDF schreibt Chromium selbst, mit echtem Text. print() würde jede Seite als
+            # riesiges Bild rendern, das ergibt leere Seiten.
+            self.ansicht.printToPdf(self.drucker.outputFileName(), self.drucker.pageLayout(),
+                                    self.drucker.pageRanges())
             return
         self.ansicht.printFinished.connect(self.druck_fertig)
         self.ansicht.print(self.drucker)
@@ -91,6 +98,10 @@ class Fenster(QMainWindow):
         self.ansicht.printFinished.disconnect(self.druck_fertig)
         if not erfolg:
             QMessageBox.warning(self, TITEL, "Das Drucken ist fehlgeschlagen.")
+
+    def pdf_fertig(self, datei: str, erfolg: bool) -> None:
+        if not erfolg:
+            QMessageBox.warning(self, TITEL, f"Die PDF-Datei konnte nicht erstellt werden:\n{datei}")
 
 
 def main() -> int:

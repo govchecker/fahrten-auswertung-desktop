@@ -276,8 +276,8 @@ tr.frei .datum-tag, tr.frei .datum-wt, tr.frei .zeit { color: var(--rot); }
   .kopf, .nicht-drucken, .kacheln, .legende { display: none !important; }
   main { padding: 0; max-width: none; }
   .karte { box-shadow: none; border: 0; border-radius: 0; }
-  .monat { break-before: page; overflow: visible; }
-  .monat:first-of-type { break-before: auto; }
+  .monat { overflow: visible; }
+  .monat ~ .monat { break-before: page; }
   .ort { padding: 0; }
   .ort svg { display: none; }
   tbody tr.frei { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
