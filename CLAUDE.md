@@ -11,7 +11,7 @@ Linux desktop app (shipped as an AppImage) that turns Tronity trip exports (XLSX
 ```sh
 ./start.sh                      # create .venv from requirements.txt on first run, open the Qt window
 .venv/bin/python app.py         # Flask only, in the browser at http://127.0.0.1:5000 (no Qt needed)
-./build-appimage.sh             # build dist/Fahrten-Auswertung-<version>-x86_64.AppImage in an Ubuntu 22.04 Docker container
+./build-appimage.sh             # build dist/Fahrten-Auswertung-<version>-linux-x86_64.AppImage in an Ubuntu 22.04 Docker container
 ./build-appimage.sh --nativ     # build without Docker (used by CI on ubuntu-22.04)
 VERSION=1.2.3 ./build-appimage.sh   # override the version (default: latest git tag with the "v" removed)
 ```

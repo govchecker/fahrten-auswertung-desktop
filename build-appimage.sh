@@ -1,5 +1,5 @@
 #!/bin/sh
-# Baut die AppImage dist/Fahrten-Auswertung-<Version>-x86_64.AppImage.
+# Baut die AppImage dist/Fahrten-Auswertung-<Version>-linux-x86_64.AppImage.
 # Die Version kommt aus dem letzten Git-Tag (v1.2.3 -> 1.2.3) oder aus der Variable VERSION.
 #
 # Gebaut wird in einem Ubuntu-22.04-Container (Docker). So laufen die mitgelieferten
@@ -113,6 +113,6 @@ if [ ! -f "$BUILD/appimagetool" ]; then
         https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
 fi
 chmod +x "$BUILD/appimagetool"
-ZIEL="dist/Fahrten-Auswertung-$VERSION-x86_64.AppImage"
+ZIEL="dist/Fahrten-Auswertung-$VERSION-linux-x86_64.AppImage"
 ARCH=x86_64 VERSION="$VERSION" "$BUILD/appimagetool" --comp zstd -n "$APPDIR" "$ZIEL"
 echo "Fertig: $ZIEL"

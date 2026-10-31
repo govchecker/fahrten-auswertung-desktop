@@ -35,7 +35,7 @@ Dabei gelten diese Regeln:
 
 ## Installation (AppImage)
 
-Die App ist eine einzelne Datei, z. B. `Fahrten-Auswertung-1.0.2-x86_64.AppImage`
+Die App ist eine einzelne Datei, z. B. `Fahrten-Auswertung-1.0.2-linux-x86_64.AppImage`
 (die Zahl ist die Version). Sie bringt Python
 und alle Bibliotheken mit und muss nicht installiert werden. Gedacht ist sie für
 **CachyOS (KDE Plasma, Wayland)** und **Linux Mint** (ab Version 21, X11). Sie sollte
@@ -46,10 +46,10 @@ aber auf jedem aktuellen x86_64-Linux laufen.
    Ausführbar* oder im Terminal:
 
    ```sh
-   chmod +x Fahrten-Auswertung-*-x86_64.AppImage
+   chmod +x Fahrten-Auswertung-*-linux-x86_64.AppImage
    ```
 
-3. Doppelklick auf die Datei oder `./Fahrten-Auswertung-1.0.2-x86_64.AppImage` starten.
+3. Doppelklick auf die Datei oder `./Fahrten-Auswertung-1.0.2-linux-x86_64.AppImage` starten.
 
 **Ins Startmenü aufnehmen (optional):** Unter CachyOS geht das bequem mit
 [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) (Flatpak), unter Linux Mint mit
@@ -115,7 +115,7 @@ auf dem gebaut wurde.
 ./build-appimage.sh
 ```
 
-Das Ergebnis liegt in `dist/Fahrten-Auswertung-<Version>-x86_64.AppImage`. Die Version
+Das Ergebnis liegt in `dist/Fahrten-Auswertung-<Version>-linux-x86_64.AppImage`. Die Version
 kommt aus dem letzten Git-Tag (`v1.0.2` → `1.0.2`). Der erste Build lädt ein
 fertiges Python ([python-appimage](https://github.com/niess/python-appimage)), Qt
 (PySide6 mit QtWebEngine) und [appimagetool](https://github.com/AppImage/appimagetool)
