@@ -51,6 +51,8 @@ QT="$SITE/PySide6/Qt"
 mkdir -p "$APPDIR/opt/fahrten-auswertung"
 cp -r app.py desktop.py auswertung.py export.py feiertage.py geocode.py fahrten-auswertung.svg \
     templates static "$APPDIR/opt/fahrten-auswertung/"
+# Die Versionsnummer, die die App in der Titelleiste anzeigt
+echo "$VERSION" > "$APPDIR/opt/fahrten-auswertung/VERSION"
 
 # 3. Qt-Teile entfernen, die die App nicht braucht (spart mehrere hundert MB)
 for muster in Qt3D Quick3D Multimedia SpatialAudio Designer Charts DataVisualization Graphs \

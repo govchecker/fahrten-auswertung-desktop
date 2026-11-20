@@ -122,8 +122,8 @@ fertiges Python ([python-appimage](https://github.com/niess/python-appimage)), Q
 herunter und dauert einige Minuten.
 
 Auf GitHub baut der Workflow `.github/workflows/appimage.yml` die AppImage bei jedem Tag
-`v*` (z. B. `v1.0.0`) und hängt sie an das Release an. Man kann ihn auch von Hand unter
-*Actions* starten.
+`v*` (z. B. `v1.0.0`) und hängt sie an das Release an. Die Versionsnummer steht auch in der
+Titelleiste des Fensters.
 
 **Ohne AppImage starten (zum Entwickeln):** `./start.sh` legt eine virtuelle
 Python-Umgebung an und öffnet das Fenster direkt aus dem Quellordner.

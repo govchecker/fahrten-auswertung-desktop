@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -38,6 +39,35 @@ TITEL = "Fahrten-Auswertung"
 ICON = Path(__file__).parent / "fahrten-auswertung.svg"
 
 
+def ermittle_version() -> str:
+    """Versionsnummer für die Titelleiste.
+
+    In der AppImage schreibt build-appimage.sh sie in die Datei VERSION. Beim Start aus dem
+    Quellordner kommt sie aus dem letzten Git-Tag (v1.2.3 -> 1.2.3), sonst bleibt sie leer.
+    """
+    ordner = Path(__file__).parent
+    try:
+        return (ordner / "VERSION").read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+    try:
+        ergebnis = subprocess.run(
+            ["git", "describe", "--tags", "--always"],
+            cwd=ordner, capture_output=True, text=True, timeout=5, check=True,
+        )
+        return ergebnis.stdout.strip().removeprefix("v")
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+VERSION = ermittle_version()
+
+
+def fenstertitel(seitentitel: str = "") -> str:
+    titel = seitentitel or TITEL
+    return f"{titel} – Version {VERSION}" if VERSION else titel
+
+
 class Seite(QWebEnginePage):
     """Öffnet Links nach außen im normalen Browser statt im App-Fenster."""
 
@@ -55,7 +85,7 @@ class Seite(QWebEnginePage):
 class Fenster(QMainWindow):
     def __init__(self, basis: str):
         super().__init__()
-        self.setWindowTitle(TITEL)
+        self.setWindowTitle(fenstertitel())
         self.resize(1200, 850)
 
         self.ansicht = QWebEngineView(self)
@@ -63,7 +93,7 @@ class Fenster(QMainWindow):
         self.ansicht.setPage(seite)
         seite.profile().downloadRequested.connect(self.herunterladen)
         seite.printRequested.connect(self.drucken)
-        seite.titleChanged.connect(lambda t: self.setWindowTitle(t or TITEL))
+        seite.titleChanged.connect(lambda t: self.setWindowTitle(fenstertitel(t)))
         self.ansicht.pdfPrintingFinished.connect(self.pdf_fertig)
         self.ansicht.setUrl(QUrl(basis))
         self.setCentralWidget(self.ansicht)

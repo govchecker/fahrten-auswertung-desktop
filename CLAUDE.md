@@ -36,6 +36,7 @@ The app is a Flask web app shown in a Qt WebEngine window:
 ## AppImage build notes
 
 - The bundled Python is a relocatable python-appimage (3.12, manylinux2014), plus PySide6 from pip. The build removes many Qt modules and translations to save space. If a new Qt module is needed, check the removal patterns in step 3 of `build-appimage.sh`.
+- The window title shows the version (`ermittle_version()` in `desktop.py`). The build script writes it to a `VERSION` file inside the AppImage; when run from the source folder it comes from `git describe`.
 - **When adding a new `.py` module or asset directory, also add it to the `cp -r` line in `build-appimage.sh`**, or the AppImage won't include it.
 - `AppRun` (generated inside the build script) sets `QTWEBENGINE_DISABLE_SANDBOX=1` (Ubuntu/Mint block the user namespaces Chromium's sandbox needs), sets `QT_QPA_PLATFORMTHEME=xdgdesktopportal` for native file dialogs, uses the system CA bundle for HTTPS, and runs Python with `-E -s`.
 - Target systems are CachyOS (KDE/Wayland) and Linux Mint 21+ (X11). Building on Ubuntu 22.04 sets the glibc baseline. `setDesktopFileName("fahrten-auswertung")` must match the `.desktop` file so Wayland shows the right icon.
