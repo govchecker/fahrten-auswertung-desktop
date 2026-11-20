@@ -17,10 +17,6 @@ jobs:
           fetch-depth: 0  # Tags für die Versionsnummer im Dateinamen
       - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
       - run: ./build-appimage.sh --nativ
-      - uses: actions/upload-artifact@v5
-        with:
-          name: Fahrten-Auswertung-AppImage
-          path: dist/*.AppImage
       - name: An Release anhängen
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
