@@ -17,10 +17,14 @@ jobs:
           fetch-depth: 0  # Tags für die Versionsnummer im Dateinamen
       - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
       - run: ./build-appimage.sh --nativ
+      # Nur bei manuellen Testläufen und nur kurz aufbewahren: Bei Tags liegt die
+      # AppImage schon im Release, und Artefakte zählen gegen den Actions-Speicher.
       - uses: actions/upload-artifact@v5
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: Fahrten-Auswertung-AppImage
           path: dist/*.AppImage
+          retention-days: 1
       - name: An Release anhängen
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
