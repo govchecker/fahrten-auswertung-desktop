@@ -3,7 +3,6 @@ name: AppImage bauen
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
 
 jobs:
   appimage:
