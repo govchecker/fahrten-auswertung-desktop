@@ -15,7 +15,11 @@ jobs:
         with:
           fetch-depth: 0  # Tags für die Versionsnummer im Dateinamen
       - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
-      - run: ./build-appimage.sh --nativ
+      # Die Version kommt direkt aus dem Tag-Namen (v1.2.3 -> 1.2.3). git describe wäre
+      # falsch, wenn zwei Tags auf demselben Commit liegen.
+      - run: VERSION="${TAG#v}" ./build-appimage.sh --nativ
+        env:
+          TAG: ${{ github.ref_name }}
       - name: An Release anhängen
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
