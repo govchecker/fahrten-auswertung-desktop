@@ -22,8 +22,8 @@
     </div>
   </header>
   <main>
-    {% with meldungen = get_flashed_messages() %}
-      {% for m in meldungen %}<div class="meldung fehler" role="alert">{{ m }}</div>{% endfor %}
+    {% with meldungen = get_flashed_messages(with_categories=true) %}
+      {% for art, m in meldungen %}<div class="meldung{{ '' if art == 'erfolg' else ' fehler' }}" role="{{ 'status' if art == 'erfolg' else 'alert' }}">{{ m }}</div>{% endfor %}
     {% endwith %}
     {% block inhalt %}{% endblock %}
   </main>

@@ -49,7 +49,7 @@ SITE=$("$PY" -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
 QT="$SITE/PySide6/Qt"
 
 mkdir -p "$APPDIR/opt/fahrten-auswertung"
-cp -r app.py desktop.py auswertung.py export.py feiertage.py geocode.py fahrten-auswertung.svg \
+cp -r app.py desktop.py auswertung.py export.py feiertage.py formular.py geocode.py fahrten-auswertung.svg \
     templates static "$APPDIR/opt/fahrten-auswertung/"
 # Die Versionsnummer, die die App in der Titelleiste anzeigt
 echo "$VERSION" > "$APPDIR/opt/fahrten-auswertung/VERSION"

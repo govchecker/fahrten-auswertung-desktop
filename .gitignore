@@ -10,6 +10,10 @@ geocache.json
 geocache.tmp
 einstellungen.json
 
+# PDF-Formular (Vorlage) und ausgefüllte Formulare
+eingabe/
+ausgabe/
+
 # AppImage-Build
 build/
 dist/

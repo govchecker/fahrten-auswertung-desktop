@@ -282,3 +282,14 @@ tr.frei .datum-tag, tr.frei .datum-wt, tr.frei .zeit { color: var(--rot); }
   .ort svg { display: none; }
   tbody tr.frei { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ------------------------------------------------------------- PDF-Formulare */
+
+.feld { display: grid; grid-template-columns: 1fr auto; gap: .4rem .5rem; margin-bottom: 1.25rem; }
+.feld label { grid-column: 1 / -1; font-weight: 600; font-size: .92rem; }
+.feld input {
+  min-width: 0; padding: .6rem .8rem; border: 1px solid var(--linie); border-radius: 10px;
+  font: inherit; font-size: .92rem; color: var(--text); background: var(--flaeche-2);
+}
+.feld input:focus { outline: 2px solid var(--akzent); outline-offset: 1px; }
+.feld-hinweis { grid-column: 1 / -1; font-size: .82rem; color: var(--text-3); }

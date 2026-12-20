@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titel %}PDF-Formulare – {{ bericht.dateiname }}{% endblock %}
+
+{% block kopf_aktionen %}
+<div class="aktionen">
+  <a class="knopf zweitrangig" href="{{ url_for('bericht', bericht_id=bericht_id) }}">Zurück zum Bericht</a>
+</div>
+{% endblock %}
+
+{% block inhalt %}
+<section class="bericht-kopf">
+  <p class="ueberzeile">PDF-Formulare</p>
+  <h1>Dienstfahrtenabrechnung ausfüllen</h1>
+  <p class="zeitraum">{{ bericht.tage }} Fahrtage in {{ bericht.monate|length }} Monat{{ 'en' if bericht.monate|length != 1 }}</p>
+</section>
+
+<section class="karte">
+  <form method="post" action="{{ url_for('formulare_schreiben', bericht_id=bericht_id) }}">
+    <div class="feld">
+      <label for="vorlage">Leeres PDF-Formular</label>
+      <input type="text" name="vorlage" id="vorlage" value="{{ vorlage }}" required
+             placeholder="z. B. /home/name/Dokumente/Dienstfahrtenabrechnung.pdf" spellcheck="false">
+      {% if native_auswahl %}<a class="knopf zweitrangig" href="{{ url_for('waehlen', was='vorlage') }}">Auswählen …</a>{% endif %}
+      <span class="feld-hinweis">Diese Datei wird nur gelesen und bleibt leer.</span>
+    </div>
+    <div class="feld">
+      <label for="ausgabe">Ordner für die fertigen Formulare</label>
+      <input type="text" name="ausgabe" id="ausgabe" value="{{ ausgabe }}" required spellcheck="false">
+      {% if native_auswahl %}<a class="knopf zweitrangig" href="{{ url_for('waehlen', was='ausgabe') }}">Auswählen …</a>{% endif %}
+      <span class="feld-hinweis">Vorhandene Formulare desselben Monats werden ersetzt.</span>
+    </div>
+    <button type="submit" class="knopf gross">Formulare erstellen</button>
+  </form>
+</section>
+{% endblock %}
